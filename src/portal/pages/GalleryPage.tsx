@@ -139,7 +139,11 @@ function Notes() {
       <p className="p-notice p-notice--calm flex gap-3 font-body text-foreground/85">
         <Camera size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-concrete" aria-hidden="true" />
         <span>
-          <strong className="font-semibold text-bone">Photos and video from the day are coming soon.</strong> Our photographers are sorting through them so that only people who gave media consent appear.
+          <strong className="font-semibold text-bone">Photos and video from the day are up.</strong>{" "}
+          <a href="/#glance" className="p-link focus-ember">
+            Watch the recap
+          </a>{" "}
+          on the home page.
         </span>
       </p>
     </div>

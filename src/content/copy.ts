@@ -152,7 +152,26 @@ export interface DayStep {
 export const SECTIONS = {
   glance: {
     lines: ["How it went"],
-    body: `On ${EVENT_WEEKDAY}, ${EVENT_MONTH_DAY}, ${RECAP.students} TDSB students modelled ${RECAP.designs} designs in a single day, to a theme they first heard that morning, backed by ${SPONSORS.length} sponsors and partners. Photos and video from the day are coming soon.`,
+    body: `On ${EVENT_WEEKDAY}, ${EVENT_MONTH_DAY}, ${RECAP.students} TDSB students modelled ${RECAP.designs} designs in a single day, to a theme they first heard that morning, backed by ${SPONSORS.length} sponsors and partners. Here's the day in 71 seconds.`,
+    // The recap film and the photo strip under the facts (public/recap/).
+    // Photos are from the club's own set, which only shows people who gave media consent.
+    media: {
+      video: { src: "/recap/recap.mp4", poster: "/recap/poster.webp", label: "Mackenzie Design Cup 2026 recap video (no sound)" },
+      caption: "The recap · Nov 16, 2026",
+      photosLabel: "Photos from the day",
+      photos: [
+        { src: "/recap/7818.webp", w: 1200, h: 800, alt: "Students at round tables facing the welcome screen at the opening ceremony" },
+        { src: "/recap/7874.webp", w: 800, h: 1200, alt: "A student in a red hoodie thinking over his laptop during the design session" },
+        { src: "/recap/7896.webp", w: 1200, h: 800, alt: "Organizers handing out pizza at lunch" },
+        { src: "/recap/7928.webp", w: 1200, h: 800, alt: "A breakout room with a 3D model on the big screen" },
+        { src: "/recap/7911.webp", w: 1200, h: 800, alt: "Students chatting in the hallway between sessions" },
+        { src: "/recap/7939.webp", w: 1200, h: 800, alt: "The hall listening to a guest talk in the afternoon" },
+        { src: "/recap/7972.webp", w: 1200, h: 800, alt: "The first place team on stage holding their certificates" },
+        { src: "/recap/7986.webp", w: 1200, h: 800, alt: "The third place winner shaking hands and receiving his prize on stage" },
+        { src: "/recap/8000.webp", w: 1200, h: 800, alt: "An organizer at the podium under a See you next year slide" },
+        { src: "/recap/8006.webp", w: 1200, h: 800, alt: "Two students grinning on the bus ride home" },
+      ],
+    },
     // The four-cell spec strip: values only (Where keeps its map link).
     spec: {
       when: { label: "When", value: `${EVENT_WEEKDAY.slice(0, 3)}, ${EVENT_MONTH_DAY.replace("November", "Nov")}, 2026` },
@@ -317,8 +336,8 @@ export const FAQS: Faq[] = [
   },
   {
     for: "everyone",
-    q: "When will photos and video be posted?",
-    a: "Soon. Our photographers are sorting through them so that only people who gave media consent appear.",
+    q: "Where are the photos and video?",
+    a: `The recap video and photos from the day are on the home page, under How it went. Only people who gave media consent appear.`,
   },
   {
     for: "everyone",

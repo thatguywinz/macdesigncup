@@ -11,6 +11,7 @@ import { VENUE_MAP_URL } from "@/config/site";
 import { useSubmitClosed } from "@/hooks/useSubmitClosed";
 import { CTA, SECTIONS } from "@/content/copy";
 import PathBand from "./glance/PathBand";
+import RecapMedia from "./glance/RecapMedia";
 
 const CELLS = ["when", "where", "who", "cost"] as const;
 
@@ -93,6 +94,8 @@ export default function GlanceSection() {
           );
         })}
       </Reveal>
+
+      <RecapMedia className="mt-12 md:mt-16" />
 
       <PathBand className="mt-12 md:mt-16" />
     </Sheet>
