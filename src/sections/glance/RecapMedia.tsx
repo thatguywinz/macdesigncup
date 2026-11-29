@@ -1,30 +1,22 @@
-import { useEffect, useRef, useState } from "react";
-import { m, useScroll, useTransform } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { SECTIONS } from "@/content/copy";
 
 /**
  * The recap film and the photo strip under How it went. The film starts
  * muted (browsers only autoplay muted; the controls unmute it) and only
- * plays while it's on screen; with reduced
- * motion it waits for the play button. The strip drifts sideways as the page
- * scrolls past it on md+ screens; phones (and reduced motion) get a plain
- * grid instead.
+ * plays while it's on screen; with reduced motion it waits for the play
+ * button. The strip is a row people scroll through themselves: swipe or
+ * trackpad, the arrow buttons (md+), or the arrow keys once it has focus.
+ * Every photo snaps to the start; the counter says where you are.
  */
 export default function RecapMedia({ className = "" }: { className?: string }) {
   const s = SECTIONS.glance.media;
   const reduced = useReducedMotionSafe();
   const video = useRef<HTMLVideoElement>(null);
-  const strip = useRef<HTMLDivElement>(null);
-  const [wide, setWide] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const on = () => setWide(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
+  const row = useRef<HTMLUListElement>(null);
+  const [at, setAt] = useState({ first: 0, start: true, end: false });
 
   // Play while visible, pause when scrolled away. Never autoplays under reduced motion.
   useEffect(() => {
@@ -41,9 +33,42 @@ export default function RecapMedia({ className = "" }: { className?: string }) {
     return () => io.disconnect();
   }, [reduced]);
 
-  const { scrollYProgress } = useScroll({ target: strip, offset: ["start end", "end start"] });
-  const x = useTransform(scrollYProgress, [0, 1], ["2%", "-38%"]);
-  const drift = wide && !reduced;
+  // Which photo sits at the left edge, and whether either end is reached.
+  const measure = useCallback(() => {
+    const el = row.current;
+    if (!el) return;
+    const items = Array.from(el.children) as HTMLElement[];
+    const left = el.scrollLeft;
+    let first = 0;
+    items.forEach((li, i) => {
+      if (li.offsetLeft - el.offsetLeft <= left + 8) first = i;
+    });
+    setAt({ first, start: left <= 4, end: left + el.clientWidth >= el.scrollWidth - 4 });
+  }, []);
+
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [measure]);
+
+  // Step one photo at a time.
+  const step = (dir: 1 | -1) => {
+    const el = row.current;
+    if (!el) return;
+    const items = Array.from(el.children) as HTMLElement[];
+    const target = items[Math.min(items.length - 1, Math.max(0, at.first + dir))];
+    if (target) el.scrollTo({ left: target.offsetLeft - el.offsetLeft, behavior: reduced ? "auto" : "smooth" });
+  };
+
+  const btn =
+    "focus-ember grid h-11 w-11 place-items-center border border-bone/25 text-bone transition-colors hover:border-ember hover:text-ember disabled:pointer-events-none disabled:opacity-30";
 
   return (
     <div className={className}>
@@ -63,28 +88,33 @@ export default function RecapMedia({ className = "" }: { className?: string }) {
         <figcaption className="mt-3 font-mono text-xs uppercase tracking-[0.08em] text-concrete">{s.caption}</figcaption>
       </figure>
 
-      <div ref={strip} className="mt-8 overflow-hidden md:mt-12" role="group" aria-label={s.photosLabel}>
-        {drift ? (
-          <m.ul className="flex w-max gap-3" style={{ x }}>
-            {s.photos.map((p) => (
-              <li key={p.src} className="h-[clamp(14rem,26vw,22rem)] shrink-0">
-                <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" className="h-full w-auto object-cover" />
-              </li>
-            ))}
-          </m.ul>
-        ) : (
-          <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3">
-            {s.photos
-              .filter((p) => p.w > p.h)
-              .slice(0, 6)
-              .map((p) => (
-                <li key={p.src}>
-                  <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" className="aspect-[3/2] h-auto w-full object-cover" />
-                </li>
-              ))}
-          </ul>
-        )}
-      </div>
+      <section className="mt-8 md:mt-12" aria-label={s.photosLabel}>
+        <div className="mb-3 flex items-center justify-between gap-4">
+          <p className="font-mono text-xs uppercase tracking-[0.08em] text-concrete" aria-live="polite">
+            {s.photosLabel} · <span className="tabular-nums text-bone">{String(at.first + 1).padStart(2, "0")}</span> / {String(s.photos.length).padStart(2, "0")}
+          </p>
+          <div className="hidden gap-2 md:flex">
+            <button type="button" className={btn} onClick={() => step(-1)} disabled={at.start} aria-label="Previous photo">
+              <ChevronLeft aria-hidden="true" size={18} strokeWidth={1.5} />
+            </button>
+            <button type="button" className={btn} onClick={() => step(1)} disabled={at.end} aria-label="Next photo">
+              <ChevronRight aria-hidden="true" size={18} strokeWidth={1.5} />
+            </button>
+          </div>
+        </div>
+        <ul
+          ref={row}
+          tabIndex={0}
+          aria-label={`${s.photosLabel}, scroll sideways`}
+          className="focus-ember flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-color:rgb(234_226_204/0.25)_transparent] md:gap-3"
+        >
+          {s.photos.map((p) => (
+            <li key={p.src} className="h-[clamp(13rem,28vw,24rem)] shrink-0 snap-start">
+              <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" className="h-full w-auto max-w-none object-cover" />
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
