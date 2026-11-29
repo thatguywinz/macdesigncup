@@ -23,6 +23,20 @@
       ]
     },
     {
+      "source": "/recap/hls/(.*\\.m3u8)",
+      "headers": [
+        { "key": "Content-Type", "value": "application/vnd.apple.mpegurl" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/recap/hls/(.*\\.ts)",
+      "headers": [
+        { "key": "Content-Type", "value": "video/mp2t" },
+        { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=604800" }
+      ]
+    },
+    {
       "source": "/(hero|lion)/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=604800" }
@@ -43,7 +57,7 @@
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; script-src 'self' https://tally.so; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://tally.so https://api.tally.so data: blob:; frame-src https://tally.so; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://tally.so; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' https://tally.so; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://tally.so https://api.tally.so data: blob:; frame-src https://tally.so; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://tally.so; object-src 'none'"
         }
       ]
     },

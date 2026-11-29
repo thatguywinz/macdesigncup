@@ -156,7 +156,8 @@ export const SECTIONS = {
     // The recap film and the photo strip under the facts (public/recap/).
     // Photos are from the club's own set, which only shows people who gave media consent.
     media: {
-      video: { src: "/recap/recap.mp4", poster: "/recap/poster.webp", label: "Mackenzie Design Cup 2026 recap video" },
+      // Adaptive stream (1080p / 720p / 480p, public/recap/hls), with a 720p MP4 for browsers that can't stream it.
+      video: { hls: "/recap/hls/master.m3u8", src: "/recap/recap-720.mp4", poster: "/recap/poster.webp", label: "Mackenzie Design Cup 2026 recap video" },
       caption: "The recap · Nov 16, 2026",
       photosLabel: "Photos from the day",
       photos: [

@@ -18,19 +18,61 @@ export default function RecapMedia({ className = "" }: { className?: string }) {
   const row = useRef<HTMLUListElement>(null);
   const [at, setAt] = useState({ first: 0, start: true, end: false });
 
+  // Attach the source the first time the film nears the screen: Safari plays
+  // the HLS stream natively; elsewhere hls.js (loaded only then) picks
+  // 480p / 720p / 1080p to suit the connection and the player's size; a
+  // browser with neither gets the 720p MP4.
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    let destroy: (() => void) | undefined;
+    let done = false;
+    const attach = async () => {
+      if (done) return;
+      done = true;
+      if (v.canPlayType("application/vnd.apple.mpegurl")) {
+        v.src = s.video.hls;
+        return;
+      }
+      const { default: Hls } = await import("hls.js/light");
+      if (Hls.isSupported()) {
+        const hls = new Hls({ capLevelToPlayerSize: true, startLevel: -1 });
+        hls.loadSource(s.video.hls);
+        hls.attachMedia(v);
+        destroy = () => hls.destroy();
+      } else {
+        v.src = s.video.src;
+      }
+    };
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && attach(), { rootMargin: "400px 0px" });
+    io.observe(v);
+    return () => {
+      io.disconnect();
+      destroy?.();
+    };
+  }, [s.video.hls, s.video.src]);
+
   // Play while visible, pause when scrolled away. Never autoplays under reduced motion.
   useEffect(() => {
     const v = video.current;
     if (!v || reduced) return;
+    let inView = false;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) v.play().catch(() => {});
+        inView = e.isIntersecting;
+        if (inView) v.play().catch(() => {});
         else v.pause();
       },
       { threshold: 0.35 },
     );
+    // The stream may attach after the film is already on screen: start it then.
+    const ready = () => inView && v.play().catch(() => {});
+    v.addEventListener("loadedmetadata", ready);
     io.observe(v);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      v.removeEventListener("loadedmetadata", ready);
+    };
   }, [reduced]);
 
   // Which photo sits at the left edge, and whether either end is reached.
@@ -76,7 +118,6 @@ export default function RecapMedia({ className = "" }: { className?: string }) {
         <video
           ref={video}
           className="aspect-video w-full bg-black object-cover"
-          src={s.video.src}
           poster={s.video.poster}
           aria-label={s.video.label}
           muted
