@@ -287,7 +287,7 @@ export const SECTIONS = {
   register: {
     lines: ["See the designs"],
     /** The line under the heading. */
-    status: `All ${RECAP.designs} designs are up, winners first. We'd love to run it again; nothing is confirmed for next year yet, so email us to hear first.`,
+    status: `Every design is up, winners first. We'd love to run it again; nothing is confirmed for next year yet, so email us to hear first.`,
     /** The mono line under the button, joined with " · ". */
     meta: [EVENT_DATE_SHORT, `${VENUE_BUILDING}, ${VENUE_CITY}`, CONTACT_EMAIL],
   },
@@ -327,7 +327,7 @@ export const FAQS: Faq[] = [
   {
     for: "everyone",
     q: "Where can I see the designs?",
-    a: `All ${RECAP.designs} designs are at ${SITE_HOST}${GALLERY_PATH}. Open one to see the team's pictures and turn their 3D model around.`,
+    a: `Every design is at ${SITE_HOST}${GALLERY_PATH}. Open one to see the team's pictures and turn their 3D model around.`,
   },
   {
     for: "students",
