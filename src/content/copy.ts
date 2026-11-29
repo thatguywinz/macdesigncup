@@ -156,7 +156,7 @@ export const SECTIONS = {
     // The recap film and the photo strip under the facts (public/recap/).
     // Photos are from the club's own set, which only shows people who gave media consent.
     media: {
-      video: { src: "/recap/recap.mp4", poster: "/recap/poster.webp", label: "Mackenzie Design Cup 2026 recap video (no sound)" },
+      video: { src: "/recap/recap.mp4", poster: "/recap/poster.webp", label: "Mackenzie Design Cup 2026 recap video" },
       caption: "The recap · Nov 16, 2026",
       photosLabel: "Photos from the day",
       photos: [

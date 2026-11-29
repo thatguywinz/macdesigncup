@@ -4,8 +4,9 @@ import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { SECTIONS } from "@/content/copy";
 
 /**
- * The recap film and the photo strip under How it went. The film is muted
- * (it has no music track) and only plays while it's on screen; with reduced
+ * The recap film and the photo strip under How it went. The film starts
+ * muted (browsers only autoplay muted; the controls unmute it) and only
+ * plays while it's on screen; with reduced
  * motion it waits for the play button. The strip drifts sideways as the page
  * scrolls past it on md+ screens; phones (and reduced motion) get a plain
  * grid instead.
