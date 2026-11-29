@@ -161,7 +161,6 @@ export const SECTIONS = {
       photosLabel: "Photos from the day",
       photos: [
         { src: "/recap/7818.webp", w: 1200, h: 800, alt: "Students at round tables facing the welcome screen at the opening ceremony" },
-        { src: "/recap/7874.webp", w: 800, h: 1200, alt: "A student in a red hoodie thinking over his laptop during the design session" },
         { src: "/recap/7896.webp", w: 1200, h: 800, alt: "Organizers handing out pizza at lunch" },
         { src: "/recap/7928.webp", w: 1200, h: 800, alt: "A breakout room with a 3D model on the big screen" },
         { src: "/recap/7911.webp", w: 1200, h: 800, alt: "Students chatting in the hallway between sessions" },
